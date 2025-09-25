@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Bendahara - Sistem Pembayaran SPP{% endblock %}
+{% block page_title %}Dashboard Bendahara{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard-bendahara.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="dashboard-stats">
+    <div class="stat-card blue">
+        <div class="stat-content">
+            <h3>Total Siswa</h3>
+            <div class="stat-number">{{ total_siswa|default:240 }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card green">
+        <div class="stat-content">
+            <h3>Sudah Bayar ({{ current_month_name }} {{ current_year }})</h3>
+            <div class="stat-number">{{ sudah_bayar|default:0 }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card orange">
+        <div class="stat-content">
+            <h3>Belum Bayar ({{ current_month_name }} {{ current_year }})</h3>
+            <div class="stat-number">{{ belum_bayar|default:0 }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card purple">
+        <div class="stat-content">
+            <h3>Total Pembayaran {{ current_month_name }} {{ current_year }}</h3>
+            <div class="stat-number">Rp {{ total_pembayaran_bulan|default:"0" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="chart-section">
+    <div class="chart-card">
+        <h3>Grafik Pembayaran SPP 7 Hari Terakhir</h3>
+        <canvas id="paymentChart" width="400" height="200"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>📋 Informasi Sistem</h3>
+    </div>
+    <div class="dashboard-content-grid">
+        <div class="dashboard-info-card">
+            <h4>Akses Terakhir</h4>
+            <p>{{ user.last_login|date:"d M Y H:i"|default:"Belum tersedia" }}</p>
+        </div>
+        <div class="dashboard-info-card">
+            <h4>Role Pengguna</h4>
+            <p><strong>{{ user.get_role_display|default:"Bendahara" }}</strong></p>
+        </div>
+        <div class="dashboard-info-card">
+            <h4>Status Sistem</h4>
+            <p class="dashboard-status-online"><strong>✅ Online</strong></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Pass data from Django to JavaScript with debug info
+window.chartData = {
+    labels: [{% for label in daily_labels %}"{{ label }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+    data: [{% for value in daily_payments %}{{ value }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+    monthName: '{{ current_month_name }}',
+    year: '{{ current_year }}',
+    debug: {
+        generated_at: '{{ now }}',
+        total_labels: {{ daily_labels|length }},
+        total_data: {{ daily_payments|length }}
+    }
+};
+console.log('=== CHART DATA DEBUG ===');
+console.log('Labels received:', window.chartData.labels);
+console.log('Data received:', window.chartData.data);
+console.log('Debug info:', window.chartData.debug);
+console.log('========================');
+</script>
+<script src="{% static 'js/dashboard-bendahara.js' %}?v={{ now|date:'YmdHis' }}"></script>
+{% endblock %}

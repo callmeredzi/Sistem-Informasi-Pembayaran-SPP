@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Daftar Siswa - Sistem Pembayaran SPP{% endblock %}
+{% block page_title %}Daftar Siswa{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/siswa-kelola.css' %}" />
+<style>
+/* Override warna untuk kesiswaan (hijau) */
+.sidebar {
+    background: linear-gradient(180deg, #2d7738, #1e4f23) !important;
+}
+
+.nav-item.active {
+    border-left-color: #27ae60 !important;
+}
+
+.nav-item:hover {
+    border-left-color: #27ae60 !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="kelola-siswa-container">
+  <!-- Header dengan Total Siswa -->
+  <div class="action-header">
+    <div class="stats-info">
+      <h3>Total: {{ siswa_list.count }} siswa</h3>
+    </div>
+    <a href="{% url 'kelola_siswa' %}" class="btn-add-siswa">+ Kelola Siswa</a>
+  </div>
+  
+  <!-- Table Section -->
+  <div class="table-section">
+    <table class="siswa-table">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>NIS</th>
+          <th>Nama Lengkap</th>
+          <th>Kelas</th>
+          <th>Jurusan</th>
+          <th>Jenis Kelamin</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for siswa in siswa_list %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ siswa.nis }}</td>
+          <td>{{ siswa.nama }}</td>
+          <td>{{ siswa.kelas }}</td>
+          <td>{{ siswa.jurusan }}</td>
+          <td>{{ siswa.get_jenis_kelamin_display }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="no-data">Belum ada data siswa</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+  {% else %}
+  <div class="empty-state">
+    <h3>Belum ada data siswa</h3>
+    <p>Klik tombol "Tambah Siswa" untuk menambah data siswa baru.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

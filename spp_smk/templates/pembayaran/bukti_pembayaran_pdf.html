@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bukti Pembayaran SPP</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm 1.5cm;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: #000;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #000;
+        }
+        
+        .logo {
+            width: 100px;
+            height: 100px;
+            margin-right: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .school-info h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+        }
+        
+        .school-info p {
+            margin: 2px 0;
+            font-size: 11px;
+            color: #333;
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 20px 0 30px 0;
+        }
+        
+        .content-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-row {
+            display: flex;
+            margin-bottom: 8px;
+            align-items: flex-start;
+        }
+        
+        .info-label {
+            width: 140px;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+        
+        .info-separator {
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        .info-value {
+            flex: 1;
+            font-weight: normal;
+        }
+        
+        .divider {
+            border: none;
+            border-top: 1px solid #000;
+            margin: 15px 0;
+        }
+        
+        .signature-section {
+            margin-top: 50px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+        }
+        
+        .signature-left {
+            text-align: left;
+            flex: 1;
+        }
+        
+        .signature-right {
+            text-align: center;
+            flex: 0 0 250px;
+        }
+        
+        .signature-name {
+            margin-top: 60px;
+            font-weight: bold;
+        }
+        
+        .signature-title {
+            margin: 2px 0;
+        }
+        
+        .signature-with-stamp {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-top: 20px;
+            min-height: 80px;
+        }
+        
+        .stamp {
+            width: 120px;
+            height: 120px;
+            opacity: 0.9;
+            position: absolute;
+            left: 5px;
+            top: 15%;
+            transform: translateY(-50%);
+            z-index: 2;
+        }
+        
+        .signature-content {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            margin-left: 10px;
+        }
+        
+        .signature-space {
+            margin-top: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .footer-note {
+            margin-top: 40px;
+            font-size: 10px;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        /* Print specific styles */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header dengan Logo -->
+    <div class="header">
+        <img src="data:image/png;base64,{{ logo_base64 }}" class="logo" alt="Logo SMK" />
+        <div class="school-info">
+            <h2>SMK Ma'arif NU 1 Kemranjen</h2>
+            <p>Jl. Raya Sibrama Km 0,6, Kemranjen, Banyumas 53194</p>
+        </div>
+    </div>
+    
+    <!-- Title -->
+    <div class="title">BUKTI PEMBAYARAN SPP</div>
+    
+    <!-- Data Pembayaran Section -->
+    <div class="content-section">
+        <div class="info-row">
+            <span class="info-label">Invoice</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.invoice_id|default:pembayaran.id_pembayaran }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Tanggal</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.tanggal|date:"d F Y" }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Metode</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.metode|title }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Status</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.status|title }}</span>
+        </div>
+    </div>
+    
+    <hr class="divider">
+    
+    <!-- Data Siswa Section -->
+    <div class="content-section">
+        <div class="info-row">
+            <span class="info-label">NIS</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.siswa.nis }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Nama Siswa</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.siswa.nama }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Kelas</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.siswa.kelas }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Jurusan</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.siswa.jurusan }}</span>
+        </div>
+    </div>
+    
+    <hr class="divider">
+    
+    <!-- Data Pembayaran Detail -->
+    <div class="content-section">
+        <div class="info-row">
+            <span class="info-label">Bulan SPP</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.bulan_spp|title }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Nominal</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">Rp {{ pembayaran.nominal|floatformat:0 }}</span>
+        </div>
+        
+        <div class="info-row">
+            <span class="info-label">Keterangan</span>
+            <span class="info-separator">:</span>
+            <span class="info-value">{{ pembayaran.keterangan|default:"-" }}</span>
+        </div>
+    </div>
+    
+    <!-- Signature Section -->
+    <div class="signature-section">
+        <div class="signature-right">
+            <p style="text-align: center; margin-bottom: 20px;">Kemranjen, {% now "d F Y" %}</p>
+            <p style="text-align: center; margin-bottom: 15px;">Bendahara</p>
+            
+            <div class="signature-with-stamp">
+                <img src="data:image/png;base64,{{ cap_base64 }}" class="stamp" alt="Cap Sekolah" />
+                <div class="signature-content">
+                    <div class="signature-space"></div>
+                    <p><strong>Esti Purwaningsih, SE</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer Note -->
+    <div class="footer-note">
+        * Bukti ini sah apabila telah ditandatangani dan distempel oleh petugas sekolah.
+    </div>
+</body>
+</html>

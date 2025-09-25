@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}History Transaksi - Sistem Pembayaran SPP{% endblock %}
+{% block page_title %}📋 History Transaksi{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/histori-pembayaran.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="histori-container">
+    <!-- Header & Search -->
+    <div class="histori-header">
+        <div class="header-top">
+            <h2>📋 History Transaksi SPP</h2>
+            <a href="{% url 'daftar_pembayaran' %}" class="btn-back">
+                ← Kembali
+            </a>
+        </div>
+        
+        <!-- Search Form -->
+        <div class="search-section">
+            <form method="get" class="search-form">
+                <div class="search-input-group">
+                    <input type="text" name="search" id="searchInput" 
+                           placeholder="🔍 Cari berdasarkan nama siswa atau NIS..." 
+                           value="{{ request.GET.search }}" class="search-input">
+                    <button type="submit" class="btn-search">🔍 Cari</button>
+                    {% if request.GET.search %}
+                    <a href="{% url 'histori_pembayaran' %}" class="btn-clear">✖️ Reset</a>
+                    {% endif %}
+                </div>
+                {% if request.GET.search %}
+                <input type="hidden" name="show_all" value="{{ show_all }}">
+                {% endif %}
+            </form>
+        </div>
+        
+        <!-- Pagination Controls -->
+        <div class="pagination-controls">
+            <div class="pagination-info">
+                {% if show_all %}
+                    <span class="info-text">📊 Menampilkan semua {{ total_transaksi }} transaksi</span>
+                {% else %}
+                    <span class="info-text">📊 Menampilkan halaman {{ page_obj.number }} dari {{ num_pages }} ({{ total_transaksi }} total transaksi)</span>
+                {% endif %}
+            </div>
+            <div class="pagination-actions">
+                {% if not show_all %}
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}show_all=true" class="btn-show-all">
+                        📋 Tampilkan Semua
+                    </a>
+                {% else %}
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search }}{% endif %}" class="btn-paginate">
+                        📄 Gunakan Pagination
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Table -->
+    <div class="table-container">
+        {% if pembayaran_list %}
+        <table class="payment-table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Invoice</th>
+                    <th>NIS</th>
+                    <th>Nama Siswa</th>
+                    <th>Kelas</th>
+                    <th>Periode</th>
+                    <th>Nominal</th>
+                    <th>Tanggal Bayar</th>
+                    <th>Metode</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pembayaran in pembayaran_list %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="invoice-cell">{{ pembayaran.invoice_id|default_if_none:"" }}{% if not pembayaran.invoice_id %}PB-{{ pembayaran.id_pembayaran }}{% endif %}</td>
+                    <td>{{ pembayaran.siswa.nis }}</td>
+                    <td>{{ pembayaran.siswa.nama }}</td>
+                    <td>{{ pembayaran.siswa.kelas }}</td>
+                    <td>{{ pembayaran.bulan_spp }}</td>
+                    <td>Rp {{ pembayaran.nominal|floatformat:0|default:"-" }}</td>
+                    <td>{{ pembayaran.tanggal|date:"d/m/Y" }}</td>
+                    <td>
+                        <span class="metode-badge {% if pembayaran.metode == 'tunai' %}metode-tunai{% else %}metode-transfer{% endif %}">
+                            {% if pembayaran.metode == 'tunai' %}💰 Tunai{% else %}🏦 Transfer{% endif %}
+                        </span>
+                        
+                        <!-- Lihat Bukti Transfer (hanya untuk metode transfer) -->
+                        {% if pembayaran.metode == 'transfer' and pembayaran.bukti_transfer %}
+                        <br>
+                        <button type="button"
+                                class="btn-bukti" 
+                                data-image-url="{{ pembayaran.bukti_transfer.url }}"
+                                data-nama-siswa="{{ pembayaran.siswa.nama }}"
+                                data-periode="{{ pembayaran.bulan_spp }}"
+                                title="Lihat Bukti Transfer">
+                            🖼️ Lihat Bukti
+                        </button>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status {% if pembayaran.status == 'lunas' %}status-lunas{% else %}status-belum{% endif %}">
+                            {% if pembayaran.status == 'lunas' %}✅ Lunas{% else %}⏳ Belum Lunas{% endif %}
+                        </span>
+                    </td>
+                    <td class="action-buttons">
+                        <!-- Cetak Bukti PDF -->
+                        <a href="{% url 'bukti_pembayaran' pembayaran.id_pembayaran %}?format=pdf" 
+                           target="_blank" class="btn-pdf" title="Cetak Bukti PDF">
+                            📄 PDF
+                        </a>
+                        
+                        <!-- Edit Button -->
+                        <button onclick="editPembayaran({{ pembayaran.id_pembayaran }}, '{{ pembayaran.siswa.nama }}', '{{ pembayaran.bulan_spp }}', {{ pembayaran.nominal }}, '{{ pembayaran.tanggal|date:"Y-m-d" }}', '{{ pembayaran.keterangan|default:"" }}', '{{ pembayaran.status }}', '{{ pembayaran.metode }}', '{{ pembayaran.bukti_transfer.name|default:"" }}')" 
+                                class="btn-edit" title="Edit Pembayaran">
+                            ✏️ Edit
+                        </button>
+                        
+                        <!-- Delete Button -->
+                        <form method="post" action="{% url 'delete_pembayaran' pembayaran.id_pembayaran %}" 
+                              style="display: inline;" 
+                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus pembayaran {{ pembayaran.siswa.nama }} untuk periode {{ pembayaran.bulan_spp }}?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" title="Hapus Pembayaran">
+                                🗑️ Hapus
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">
+            <h3>📭 Tidak Ada Data Pembayaran</h3>
+            {% if request.GET.search %}
+            <p>Tidak ditemukan pembayaran dengan kata kunci "<strong>{{ request.GET.search }}</strong>"</p>
+            <a href="{% url 'histori_pembayaran' %}" class="btn-clear">📋 Lihat Semua Data</a>
+            {% else %}
+            <p>Belum ada data pembayaran yang tercatat dalam sistem.</p>
+            <p>Silakan tambah data pembayaran melalui menu pembayaran.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Pagination Navigation -->
+        {% if is_paginated and not show_all %}
+        <div class="pagination-nav">
+            <div class="pagination-links">
+                {% if page_obj.has_previous %}
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}page=1" class="page-link">« Pertama</a>
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}page={{ page_obj.previous_page_number }}" class="page-link">‹ Sebelumnya</a>
+                {% endif %}
+                
+                <span class="page-info">
+                    Halaman {{ page_obj.number }} dari {{ num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}page={{ page_obj.next_page_number }}" class="page-link">Selanjutnya ›</a>
+                    <a href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}page={{ num_pages }}" class="page-link">Terakhir »</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Edit Pembayaran -->
+<div id="editModal" class="modal" style="display: none;">
+    <div class="modal-content" style="background: white; margin: 2% auto; padding: 0; border-radius: 10px; width: 90%; max-width: 500px; max-height: 85vh; overflow: hidden; display: flex; flex-direction: column; position: relative;">
+        <div class="modal-header" style="background: #27ae60; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+            <h3 style="margin: 0; font-size: 18px;">✏️ Edit Pembayaran</h3>
+            <span class="close" onclick="closeModal()" style="cursor: pointer; font-size: 24px;">&times;</span>
+        </div>
+        
+        <form id="editForm" method="post" action="" enctype="multipart/form-data" style="height: 100%; display: flex; flex-direction: column;">
+            {% csrf_token %}
+            <div class="modal-body" style="flex: 1; overflow-y: auto; padding: 20px; max-height: 400px;">
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Nama Siswa</label>
+                    <input type="text" id="editNamaSiswa" readonly style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f5f5f5; font-size: 13px;">
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Periode</label>
+                    <input type="text" id="editPeriode" readonly style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f5f5f5; font-size: 13px;">
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="editNominal" style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Jumlah Pembayaran *</label>
+                    <input type="number" name="nominal" id="editNominal" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;" placeholder="Masukkan jumlah pembayaran" min="1">
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="editTanggal" style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Tanggal Pembayaran *</label>
+                    <input type="date" name="tanggal" id="editTanggal" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                </div>
+                
+                <!-- Metode Pembayaran - sama seperti form -->
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="edit_metode_pembayaran" style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Metode Pembayaran</label>
+                    <select name="metode" id="edit_metode_pembayaran" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                        <option value="">-- Pilih Metode --</option>
+                        <option value="tunai">Tunai</option>
+                        <option value="transfer">Transfer Bank</option>
+                    </select>
+                </div>
+                
+                <!-- Bukti Transfer - sama seperti form -->
+                <div class="form-group" id="edit_bukti_transfer_group" style="margin-bottom: 12px;">
+                    <label for="edit_bukti_transfer" style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Upload Bukti Transfer</label>
+                    <input type="file" name="bukti_transfer" id="edit_bukti_transfer" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;" 
+                           accept="image/*,.pdf" placeholder="Pilih file bukti transfer">
+                    <small style="color: #666; font-size: 11px; display: block; margin-top: 4px;">Format: JPG, PNG, PDF (Max: 5MB)</small>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="editStatus" style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Status Pembayaran *</label>
+                    <select name="status" id="editStatus" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px;">
+                        <option value="">Pilih Status</option>
+                        <option value="lunas">✅ Lunas</option>
+                        <option value="belum lunas">⏳ Belum Lunas</option>
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 12px;">
+                    <label for="editKeterangan" style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 13px;">Keterangan</label>
+                    <textarea name="keterangan" id="editKeterangan" rows="2" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; resize: vertical;" placeholder="Keterangan tambahan (opsional)"></textarea>
+                </div>
+            </div>
+            
+            <!-- FOOTER DENGAN POSISI FIXED -->
+            <div style="padding: 15px 20px; border-top: 2px solid #ddd; background: #f8f9fa; display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; position: sticky; bottom: 0; z-index: 9999;">
+                <button type="button" onclick="closeModal()" style="background: #6c757d; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 13px;">Batal</button>
+                <button type="submit" style="background: #28a745; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold;">💾 SIMPAN</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Bukti Transfer -->
+<div id="buktiModal" class="modal" style="display: none;">
+    <div class="modal-content bukti-modal">
+        <div class="modal-header">
+            <h3 id="buktiTitle">🖼️ Bukti Transfer</h3>
+            <span class="close" onclick="closeBuktiModal()">&times;</span>
+        </div>
+        
+        <div class="modal-body bukti-body">
+            <div class="bukti-frame">
+                <img id="buktiImage" src="" alt="Bukti Transfer" class="bukti-img">
+            </div>
+            <div class="bukti-info">
+                <p id="buktiDetails"></p>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeBuktiModal()">Tutup</button>
+            <a id="downloadBukti" href="" download class="btn-download">📥 Download</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/histori-pembayaran.js' %}"></script>
+{% endblock %}

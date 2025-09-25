@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sistem Informasi Pembayaran SPP SMK Ma'arif NU 1 Kemranjen" />
+    <meta name="author" content="SMK Ma'arif NU 1 Kemranjen" />
+
+    <title>{% block title %}Sistem Pembayaran SPP - SMK Ma'arif NU 1 Kemranjen{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="80x80" href="{% static 'img/logo/logo.png' %}" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2" />
+
+    <!-- Custom CSS Block -->
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    {% if user.is_authenticated %}
+    <div class="layout-container">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <img src="{% static 'img/logo/logo.png' %}" alt="Logo SMK" class="sidebar-logo" />
+          <h2>SMK Ma'arif NU 1<br>Kemranjen</h2>
+        </div>
+        
+        <nav class="sidebar-nav">
+          {% if user.role == 'bendahara' %}
+          <a href="{% url 'dashboard_bendahara' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_bendahara' %}active{% endif %}">Dashboard</a>
+          <a href="/pembayaran/" class="nav-item {% if request.resolver_match.url_name == 'daftar_pembayaran' %}active{% endif %}">Pembayaran</a>
+          <a href="{% url 'laporan_pembayaran' %}" class="nav-item {% if request.resolver_match.url_name == 'laporan_pembayaran' or request.resolver_match.url_name == 'laporan_pembayaran_siswa' %}active{% endif %}">Laporan</a>
+          {% elif user.role == 'wakil_kesiswaan' %}
+          <a href="{% url 'dashboard_kesiswaan' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_kesiswaan' %}active{% endif %}">Dashboard</a>
+          <a href="{% url 'kelola_siswa' %}" class="nav-item {% if request.resolver_match.url_name == 'kelola_siswa' %}active{% endif %}">Kelola Siswa</a>
+          {% endif %}
+          <a href="{% url 'logout' %}" class="nav-item logout">Logout</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-wrapper">
+        <!-- Top Header -->
+        <header class="top-header">
+          <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        </header>
+
+        <!-- Content Area -->
+        <div class="content-area">
+          <!-- Messages/Alerts -->
+          {% if messages %}
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+          {% endif %}
+
+          <!-- Page Content -->
+          {% block content %}{% endblock %}
+        </div>
+      </main>
+    </div>
+    {% else %}
+    <!-- Login Page Layout -->
+    <main class="main-content">
+      <div class="container">
+        <!-- Messages/Alerts -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- Page Content for Login -->
+        {% block login_content %}{% endblock %}
+      </div>
+    </main>
+    {% endif %}
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/script.js' %}"></script>
+    <script src="{% static 'js/alerts.js' %}"></script>
+
+    <!-- Chart.js for dashboard charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

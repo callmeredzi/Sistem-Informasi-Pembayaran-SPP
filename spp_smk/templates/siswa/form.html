@@ -1,0 +1,105 @@
+{% extends 'base.html' %} {% load static %} {% block title %} {% if
+form.instance.pk %}Edit Siswa{% else %}Tambah Siswa{% endif %} - Sistem
+Pembayaran SPP {% endblock %} {% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">
+      {% if form.instance.pk %}✏️ Edit Data Siswa{% else %}➕ Tambah Siswa
+      Baru{% endif %}
+    </h2>
+    <a href="{% url 'siswa_index' %}" class="btn btn-secondary">⬅️ Kembali</a>
+  </div>
+</div>
+
+<div class="form-container">
+  <form method="post" class="form-style">
+    {% csrf_token %}
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.nis.id_for_label }}">NIS (Nomor Induk Siswa)</label>
+        {{ form.nis }} {% if form.nis.errors %}
+        <div class="form-error">{{ form.nis.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.nama.id_for_label }}">Nama Lengkap</label>
+        {{ form.nama }} {% if form.nama.errors %}
+        <div class="form-error">{{ form.nama.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.kelas.id_for_label }}">Kelas</label>
+        {{ form.kelas }} {% if form.kelas.errors %}
+        <div class="form-error">{{ form.kelas.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.jurusan.id_for_label }}">Jurusan</label>
+        {{ form.jurusan }} {% if form.jurusan.errors %}
+        <div class="form-error">{{ form.jurusan.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.jenis_kelamin.id_for_label }}">Jenis Kelamin</label>
+        {{ form.jenis_kelamin }} {% if form.jenis_kelamin.errors %}
+        <div class="form-error">{{ form.jenis_kelamin.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.alamat.id_for_label }}">Alamat</label>
+        {{ form.alamat }} {% if form.alamat.errors %}
+        <div class="form-error">{{ form.alamat.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="{{ form.no_telepon.id_for_label }}">No. Telepon</label>
+        {{ form.no_telepon }} {% if form.no_telepon.errors %}
+        <div class="form-error">{{ form.no_telepon.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.tanggal_masuk.id_for_label }}">Tanggal Masuk</label>
+        {{ form.tanggal_masuk }} {% if form.tanggal_masuk.errors %}
+        <div class="form-error">{{ form.tanggal_masuk.errors.0 }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-success">
+        {% if form.instance.pk %}💾 Update Data{% else %}💾 Simpan Data{% endif
+        %}
+      </button>
+      <a href="{% url 'siswa_index' %}" class="btn btn-secondary">❌ Batal</a>
+    </div>
+  </form>
+</div>
+
+<div class="info-card">
+  <h3>ℹ️ Informasi Pengisian</h3>
+  <ul>
+    <li>
+      <strong>NIS:</strong> Nomor Induk Siswa harus unik (tidak boleh sama)
+    </li>
+    <li><strong>Nama:</strong> Isi dengan nama lengkap siswa</li>
+    <li><strong>Kelas:</strong> Contoh: X TBSM 1, XI AKL 2, XII TKJ 1</li>
+    <li><strong>Jurusan:</strong> Pilih jurusan yang sesuai</li>
+    <li><strong>No. Telepon:</strong> Format: 08xxxxxxxxxx</li>
+    <li><strong>Tanggal Masuk:</strong> Tanggal pertama kali masuk sekolah</li>
+  </ul>
+</div>
+{% endblock %}

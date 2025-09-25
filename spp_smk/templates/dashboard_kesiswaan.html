@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Kesiswaan - Sistem Pembayaran SPP{% endblock %}
+{% block page_title %}Dashboard Kesiswaan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard-kesiswaan.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="dashboard-stats">
+    <div class="stat-card green">
+        <div class="stat-content">
+            <h3>Total Siswa Aktif</h3>
+            <div class="stat-number">{{ total_siswa|default:120 }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="chart-section">
+    <h3>Komposisi Jenis Kelamin</h3>
+    <div class="gender-chart-container">
+        <div class="gender-chart-main">
+            <canvas id="genderChart" width="400" height="400"></canvas>
+        </div>
+        <div class="gender-legend">
+            <div class="gender-legend-item">
+                <div class="legend-box-male"></div>
+                <span>Laki-laki</span>
+            </div>
+            <div class="gender-legend-item">
+                <div class="legend-box-female"></div>
+                <span>Perempuan</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>📊 Statistik Per Kelas</h3>
+    </div>
+    <div class="stats-grid">
+        <div class="stat-card-paid">
+            <h4>Kelas X</h4>
+            <p><strong>{{ kelas_x|default:0 }} Siswa</strong></p>
+        </div>
+        <div class="stat-card-received">
+            <h4>Kelas XI</h4>
+            <p><strong>{{ kelas_xi|default:0 }} Siswa</strong></p>
+        </div>
+        <div class="stat-card-pending">
+            <h4>Kelas XII</h4>
+            <p><strong>{{ kelas_xii|default:0 }} Siswa</strong></p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>📋 Informasi Sistem</h3>
+    </div>
+    <div class="dashboard-content-grid">
+        <div class="dashboard-info-card">
+            <h4>Akses Terakhir</h4>
+            <p>{{ user.last_login|date:"d M Y H:i"|default:"Belum tersedia" }}</p>
+        </div>
+        <div class="dashboard-info-card">
+            <h4>Role Pengguna</h4>
+            <p><strong>{{ user.get_role_display|default:"Wakil Kesiswaan" }}</strong></p>
+        </div>
+        <div class="dashboard-info-card">
+            <h4>Status Sistem</h4>
+            <p class="dashboard-status-online"><strong>✅ Online</strong></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Pass Django context to JavaScript
+window.dashboardData = {
+    lakiLaki: parseInt('{{ laki_laki|default:75 }}'),
+    perempuan: parseInt('{{ perempuan|default:45 }}')
+};
+</script>
+<script src="{% static 'js/dashboard-kesiswaan.js' %}"></script>
+{% endblock %}

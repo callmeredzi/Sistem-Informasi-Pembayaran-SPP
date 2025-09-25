@@ -1,0 +1,931 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Laporan Pembayaran SPP - Sistem Pembayaran SPP{% endblock %}
+{% block page_title %}Laporan Pembayaran SPP{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/laporan.css' %}?v=1.0" />
+{% endblock %}
+
+{% block content %}
+<div class="laporan-container">
+  <!-- Tab Selector untuk Tipe Laporan -->
+  <div class="laporan-tabs">
+    <a href="?tipe=spp" class="tab-button {% if tipe_laporan != 'siswa' %}active{% endif %}">
+      📊 Laporan SPP
+    </a>
+    <a href="?tipe=siswa" class="tab-button {% if tipe_laporan == 'siswa' %}active{% endif %}">
+      👤 Laporan Siswa
+    </a>
+  </div>
+
+  {% if tipe_laporan == 'siswa' %}
+  <!-- KONTEN LAPORAN SISWA -->
+  <div class="laporan-siswa-content">
+    <div class="filter-header">
+      <h3>Laporan Pembayaran SPP per Siswa</h3>
+      <p>Pilih siswa untuk melihat riwayat pembayaran SPP individual</p>
+    </div>
+
+    <!-- Form Pilihan Siswa -->
+    <div class="filter-section">
+      <div class="filter-card">
+        <h4>� Pilih Siswa</h4>
+        
+        <!-- Search Header dengan gaya histori pembayaran -->
+        <div class="search-header-siswa">
+          <h4>� Pilih Siswa untuk Laporan</h4>
+          
+          <!-- Search Form sama seperti histori pembayaran -->
+          <div class="search-section-siswa">
+            <form method="get" class="search-form">
+              <input type="hidden" name="tipe" value="siswa">
+              <div class="search-input-group-siswa">
+                <input type="text" name="search" id="searchSiswa" 
+                       placeholder="🔍 Cari berdasarkan nama siswa atau NIS..." 
+                       value="{{ request.GET.search }}" class="search-input-siswa">
+                <button type="submit" class="btn-search-siswa">🔍 Cari</button>
+                {% if request.GET.search %}
+                <a href="?tipe=siswa" class="btn-clear-siswa">✖️ Reset</a>
+                {% endif %}
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Hasil Pencarian Siswa (jika ada pencarian) -->
+        {% if request.GET.search %}
+        <div class="search-results-section">
+          <h5>📋 Hasil Pencarian "{{ request.GET.search }}":</h5>
+          {% if semua_siswa %}
+          <div class="siswa-results">
+            {% for siswa in semua_siswa %}
+            <div class="siswa-result-item">
+              <div class="siswa-info">
+                <strong>{{ siswa.nis }} - {{ siswa.nama }}</strong>
+                <span class="siswa-detail">{{ siswa.kelas }} - {{ siswa.get_jurusan_display }}</span>
+              </div>
+              <a href="?tipe=siswa&siswa_id={{ siswa.id_siswa }}" class="btn-select">Pilih Siswa</a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="no-results">
+            <p>❌ Tidak ditemukan siswa dengan kata kunci "{{ request.GET.search }}"</p>
+            <p>Silakan coba dengan nama atau NIS yang lain.</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Pemisah ATAU -->
+        <div class="search-separator">
+          <span>-- ATAU --</span>
+        </div>
+        {% endif %}
+
+        <!-- Search Results Container -->
+        <div class="search-container">
+          <div id="searchResults" class="search-results-siswa"></div>
+        </div>
+
+        <!-- Divider -->
+        <div class="search-divider">
+          <span>-- ATAU --</span>
+        </div>
+
+        <!-- Dropdown Alternative -->
+        <div class="dropdown-section">
+          <h4>📋 Pilih dari Daftar Lengkap</h4>
+          <form method="GET" id="siswaDropdownForm">
+            <input type="hidden" name="tipe" value="siswa">
+            <div class="dropdown-wrapper">
+              <select name="siswa_id" id="siswa_select" class="form-control dropdown-siswa" onchange="this.form.submit()">
+                <option value="">-- Pilih Siswa dari Daftar --</option>
+                {% for siswa in semua_siswa %}
+                <option value="{{ siswa.id_siswa }}" 
+                        {% if filter_aktif.siswa_id == siswa.id_siswa|stringformat:"s" %}selected{% endif %}>
+                  {{ siswa.nis }} - {{ siswa.nama }} ({{ siswa.kelas }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </form>
+        </div>
+      </div>
+
+
+    </div>
+
+    {% if has_siswa %}
+    <!-- Informasi Siswa -->
+    <div class="siswa-info">
+      <h3>📋 Informasi Siswa</h3>
+      <div class="siswa-details-horizontal">
+        <div class="siswa-detail-item">
+          <strong>NIS:</strong>
+          <span>{{ siswa_terpilih.nis }}</span>
+        </div>
+        <div class="siswa-detail-item">
+          <strong>Nama:</strong>
+          <span>{{ siswa_terpilih.nama }}</span>
+        </div>
+        <div class="siswa-detail-item">
+          <strong>Kelas:</strong>
+          <span>{{ siswa_terpilih.kelas }}</span>
+        </div>
+        <div class="siswa-detail-item">
+          <strong>Jurusan:</strong>
+          <span>{{ siswa_terpilih.get_jurusan_display }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistik Siswa -->
+    <div class="stats-container">
+      <div class="stat-card total-transaksi">
+        <h4>Total Transaksi</h4>
+        <div class="stat-value">{{ statistik.total_transaksi }}</div>
+      </div>
+      <div class="stat-card total-nominal">
+        <h4>Total Nominal</h4>
+        <div class="stat-value">Rp {{ statistik.total_nominal|floatformat:0 }}</div>
+      </div>
+      <div class="stat-card lunas">
+        <h4>Lunas</h4>
+        <div class="stat-value">{{ statistik.lunas }}</div>
+      </div>
+      <div class="stat-card belum-lunas">
+        <h4>Belum Lunas</h4>
+        <div class="stat-value">{{ statistik.belum_lunas }}</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons untuk Siswa -->
+    <div class="action-buttons" style="margin-bottom: 20px;">
+      <button onclick="window.print()" class="btn btn-secondary">
+        <i class="fas fa-print"></i> Cetak
+      </button>
+      <a href="{% url 'export_laporan_pembayaran_siswa_excel' %}?{% for key, value in filter_aktif.items %}{% if value %}{{ key }}={{ value }}&{% endif %}{% endfor %}" class="btn btn-success">
+        <i class="fas fa-file-excel"></i> Export Excel
+      </a>
+    </div>
+
+    <!-- Tabel Data Siswa -->
+    {% if pembayaran_list %}
+    <div class="data-section">
+      <div class="section-header">
+        <h3>🗂️ Riwayat Pembayaran (Seluruh Transaksi)</h3>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Invoice</th>
+              <th>Bulan SPP</th>
+              <th>Tanggal</th>
+              <th>Nominal</th>
+              <th>Metode</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pembayaran in pembayaran_list %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>
+                {% if pembayaran.invoice_id %}
+                  {{ pembayaran.invoice_id }}
+                {% else %}
+                  PB-{{ pembayaran.id_pembayaran }}
+                {% endif %}
+              </td>
+              <td>{{ pembayaran.get_bulan_spp_display }}</td>
+              <td>{{ pembayaran.tanggal|date:"d/m/Y" }}</td>
+              <td>Rp {{ pembayaran.nominal|floatformat:0 }}</td>
+              <td>{{ pembayaran.get_metode_display }}</td>
+              <td>
+                <span class="status-badge status-{{ pembayaran.status|lower|cut:' ' }}">
+                  {{ pembayaran.get_status_display }}
+                </span>
+              </td>
+              <td>{{ pembayaran.keterangan|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-file-invoice"></i>
+      <h3>Tidak Ada Data Pembayaran</h3>
+      <p>
+        Siswa ini belum memiliki riwayat pembayaran.
+      </p>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State untuk Laporan Siswa -->
+    <div class="empty-state">
+      <i class="fas fa-search"></i>
+      <h3>Pilih Siswa untuk Melihat Laporan</h3>
+      <p>Gunakan kolom pencarian di atas untuk mencari dan memilih siswa berdasarkan nama atau NIS.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <!-- KONTEN LAPORAN SPP (FITUR LAMA - TIDAK DIUBAH) -->
+  <div class="laporan-spp-content">
+  <!-- Filter Section -->
+  <div class="filter-section">
+    <div class="filter-header">
+      <h3>Pilih Periode Laporan</h3>
+      <p>Silakan pilih periode waktu untuk menampilkan laporan pembayaran SPP</p>
+    </div>
+    
+    <!-- Time Range Selection with Month Picker -->
+    <div class="time-range-selection">
+      <!-- Per Bulan Option -->
+      <div class="filter-option">
+        <h4>📅 Laporan Per Bulan</h4>
+        <form method="get" class="filter-form inline-form">
+          <div class="filter-group">
+            <select name="bulan" class="form-select" required>
+              <option value="">-- Pilih Bulan --</option>
+              <option value="januari" {% if filter_aktif.bulan == 'januari' %}selected{% endif %}>Januari</option>
+              <option value="februari" {% if filter_aktif.bulan == 'februari' %}selected{% endif %}>Februari</option>
+              <option value="maret" {% if filter_aktif.bulan == 'maret' %}selected{% endif %}>Maret</option>
+              <option value="april" {% if filter_aktif.bulan == 'april' %}selected{% endif %}>April</option>
+              <option value="mei" {% if filter_aktif.bulan == 'mei' %}selected{% endif %}>Mei</option>
+              <option value="juni" {% if filter_aktif.bulan == 'juni' %}selected{% endif %}>Juni</option>
+              <option value="juli" {% if filter_aktif.bulan == 'juli' %}selected{% endif %}>Juli</option>
+              <option value="agustus" {% if filter_aktif.bulan == 'agustus' %}selected{% endif %}>Agustus</option>
+              <option value="september" {% if filter_aktif.bulan == 'september' %}selected{% endif %}>September</option>
+              <option value="oktober" {% if filter_aktif.bulan == 'oktober' %}selected{% endif %}>Oktober</option>
+              <option value="november" {% if filter_aktif.bulan == 'november' %}selected{% endif %}>November</option>
+              <option value="desember" {% if filter_aktif.bulan == 'desember' %}selected{% endif %}>Desember</option>
+            </select>
+            <select name="tahun" class="form-select" required>
+              <option value="">-- Tahun --</option>
+              <option value="2023" {% if filter_aktif.tahun == '2023' %}selected{% endif %}>2023</option>
+              <option value="2024" {% if filter_aktif.tahun == '2024' %}selected{% endif %}>2024</option>
+              <option value="2025" {% if filter_aktif.tahun == '2025' %}selected{% endif %}>2025</option>
+              <option value="2026" {% if filter_aktif.tahun == '2026' %}selected{% endif %}>2026</option>
+            </select>
+            <input type="hidden" name="rentang_waktu" value="perbulan">
+            <button type="submit" class="btn-filter">Tampilkan</button>
+          </div>
+        </form>
+        {% if filter_aktif.rentang_waktu == 'perbulan' and filter_aktif.bulan and filter_aktif.tahun %}
+        <div class="export-mini">
+          <a href="?rentang_waktu=perbulan&bulan={{ filter_aktif.bulan }}&tahun={{ filter_aktif.tahun }}&export=excel" class="btn-export-mini">
+            📄 Export Excel
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      
+      <!-- 6 Bulan Option -->
+            <!-- 6 Bulan Option -->
+      <div class="filter-option">
+        <h4>📊 Laporan 6 Bulan (Rentang)</h4>
+        <form method="get" class="filter-form range-form">
+          <div class="range-inputs">
+            <div class="range-group">
+              <label>Dari:</label>
+              <select name="bulan_mulai" class="form-select" required>
+                <option value="">-- Bulan --</option>
+                <option value="januari" {% if filter_aktif.bulan_mulai == 'januari' %}selected{% endif %}>Januari</option>
+                <option value="februari" {% if filter_aktif.bulan_mulai == 'februari' %}selected{% endif %}>Februari</option>
+                <option value="maret" {% if filter_aktif.bulan_mulai == 'maret' %}selected{% endif %}>Maret</option>
+                <option value="april" {% if filter_aktif.bulan_mulai == 'april' %}selected{% endif %}>April</option>
+                <option value="mei" {% if filter_aktif.bulan_mulai == 'mei' %}selected{% endif %}>Mei</option>
+                <option value="juni" {% if filter_aktif.bulan_mulai == 'juni' %}selected{% endif %}>Juni</option>
+                <option value="juli" {% if filter_aktif.bulan_mulai == 'juli' %}selected{% endif %}>Juli</option>
+                <option value="agustus" {% if filter_aktif.bulan_mulai == 'agustus' %}selected{% endif %}>Agustus</option>
+                <option value="september" {% if filter_aktif.bulan_mulai == 'september' %}selected{% endif %}>September</option>
+                <option value="oktober" {% if filter_aktif.bulan_mulai == 'oktober' %}selected{% endif %}>Oktober</option>
+                <option value="november" {% if filter_aktif.bulan_mulai == 'november' %}selected{% endif %}>November</option>
+                <option value="desember" {% if filter_aktif.bulan_mulai == 'desember' %}selected{% endif %}>Desember</option>
+              </select>
+              <select name="tahun_mulai" class="form-select" required>
+                <option value="">-- Tahun --</option>
+                <option value="2023" {% if filter_aktif.tahun_mulai == '2023' %}selected{% endif %}>2023</option>
+                <option value="2024" {% if filter_aktif.tahun_mulai == '2024' %}selected{% endif %}>2024</option>
+                <option value="2025" {% if filter_aktif.tahun_mulai == '2025' %}selected{% endif %}>2025</option>
+                <option value="2026" {% if filter_aktif.tahun_mulai == '2026' %}selected{% endif %}>2026</option>
+              </select>
+            </div>
+            <div class="range-separator">s/d</div>
+            <div class="range-group">
+              <label>Sampai:</label>
+              <select name="bulan_akhir" class="form-select" required>
+                <option value="">-- Bulan --</option>
+                <option value="januari" {% if filter_aktif.bulan_akhir == 'januari' %}selected{% endif %}>Januari</option>
+                <option value="februari" {% if filter_aktif.bulan_akhir == 'februari' %}selected{% endif %}>Februari</option>
+                <option value="maret" {% if filter_aktif.bulan_akhir == 'maret' %}selected{% endif %}>Maret</option>
+                <option value="april" {% if filter_aktif.bulan_akhir == 'april' %}selected{% endif %}>April</option>
+                <option value="mei" {% if filter_aktif.bulan_akhir == 'mei' %}selected{% endif %}>Mei</option>
+                <option value="juni" {% if filter_aktif.bulan_akhir == 'juni' %}selected{% endif %}>Juni</option>
+                <option value="juli" {% if filter_aktif.bulan_akhir == 'juli' %}selected{% endif %}>Juli</option>
+                <option value="agustus" {% if filter_aktif.bulan_akhir == 'agustus' %}selected{% endif %}>Agustus</option>
+                <option value="september" {% if filter_aktif.bulan_akhir == 'september' %}selected{% endif %}>September</option>
+                <option value="oktober" {% if filter_aktif.bulan_akhir == 'oktober' %}selected{% endif %}>Oktober</option>
+                <option value="november" {% if filter_aktif.bulan_akhir == 'november' %}selected{% endif %}>November</option>
+                <option value="desember" {% if filter_aktif.bulan_akhir == 'desember' %}selected{% endif %}>Desember</option>
+              </select>
+              <select name="tahun_akhir" class="form-select" required>
+                <option value="">-- Tahun --</option>
+                <option value="2023" {% if filter_aktif.tahun_akhir == '2023' %}selected{% endif %}>2023</option>
+                <option value="2024" {% if filter_aktif.tahun_akhir == '2024' %}selected{% endif %}>2024</option>
+                <option value="2025" {% if filter_aktif.tahun_akhir == '2025' %}selected{% endif %}>2025</option>
+                <option value="2026" {% if filter_aktif.tahun_akhir == '2026' %}selected{% endif %}>2026</option>
+              </select>
+            </div>
+          </div>
+          <input type="hidden" name="rentang_waktu" value="6bulan">
+          <button type="submit" class="btn-filter">Tampilkan Laporan 6 Bulan</button>
+        </form>
+        {% if filter_aktif.rentang_waktu == '6bulan' and filter_aktif.bulan_mulai and filter_aktif.bulan_akhir %}
+        <div class="export-mini">
+          <a href="?rentang_waktu=6bulan&bulan_mulai={{ filter_aktif.bulan_mulai }}&bulan_akhir={{ filter_aktif.bulan_akhir }}&tahun_mulai={{ filter_aktif.tahun_mulai }}&tahun_akhir={{ filter_aktif.tahun_akhir }}&export=excel" class="btn-export-mini">
+            📄 Export Excel
+          </a>
+        </div>
+        {% endif %}
+      </div>
+      
+      <!-- 12 Bulan Option -->
+      <div class="filter-option">
+        <h4>📈 Laporan 12 Bulan (Rentang)</h4>
+        <form method="get" class="filter-form range-form">
+          <div class="range-inputs">
+            <div class="range-group">
+              <label>Dari:</label>
+              <select name="bulan_mulai" class="form-select" required>
+                <option value="">-- Bulan --</option>
+                <option value="januari" {% if filter_aktif.bulan_mulai == 'januari' %}selected{% endif %}>Januari</option>
+                <option value="februari" {% if filter_aktif.bulan_mulai == 'februari' %}selected{% endif %}>Februari</option>
+                <option value="maret" {% if filter_aktif.bulan_mulai == 'maret' %}selected{% endif %}>Maret</option>
+                <option value="april" {% if filter_aktif.bulan_mulai == 'april' %}selected{% endif %}>April</option>
+                <option value="mei" {% if filter_aktif.bulan_mulai == 'mei' %}selected{% endif %}>Mei</option>
+                <option value="juni" {% if filter_aktif.bulan_mulai == 'juni' %}selected{% endif %}>Juni</option>
+                <option value="juli" {% if filter_aktif.bulan_mulai == 'juli' %}selected{% endif %}>Juli</option>
+                <option value="agustus" {% if filter_aktif.bulan_mulai == 'agustus' %}selected{% endif %}>Agustus</option>
+                <option value="september" {% if filter_aktif.bulan_mulai == 'september' %}selected{% endif %}>September</option>
+                <option value="oktober" {% if filter_aktif.bulan_mulai == 'oktober' %}selected{% endif %}>Oktober</option>
+                <option value="november" {% if filter_aktif.bulan_mulai == 'november' %}selected{% endif %}>November</option>
+                <option value="desember" {% if filter_aktif.bulan_mulai == 'desember' %}selected{% endif %}>Desember</option>
+              </select>
+              <select name="tahun_mulai" class="form-select" required>
+                <option value="">-- Tahun --</option>
+                <option value="2023" {% if filter_aktif.tahun_mulai == '2023' %}selected{% endif %}>2023</option>
+                <option value="2024" {% if filter_aktif.tahun_mulai == '2024' %}selected{% endif %}>2024</option>
+                <option value="2025" {% if filter_aktif.tahun_mulai == '2025' %}selected{% endif %}>2025</option>
+                <option value="2026" {% if filter_aktif.tahun_mulai == '2026' %}selected{% endif %}>2026</option>
+              </select>
+            </div>
+            <div class="range-separator">s/d</div>
+            <div class="range-group">
+              <label>Sampai:</label>
+              <select name="bulan_akhir" class="form-select" required>
+                <option value="">-- Bulan --</option>
+                <option value="januari" {% if filter_aktif.bulan_akhir == 'januari' %}selected{% endif %}>Januari</option>
+                <option value="februari" {% if filter_aktif.bulan_akhir == 'februari' %}selected{% endif %}>Februari</option>
+                <option value="maret" {% if filter_aktif.bulan_akhir == 'maret' %}selected{% endif %}>Maret</option>
+                <option value="april" {% if filter_aktif.bulan_akhir == 'april' %}selected{% endif %}>April</option>
+                <option value="mei" {% if filter_aktif.bulan_akhir == 'mei' %}selected{% endif %}>Mei</option>
+                <option value="juni" {% if filter_aktif.bulan_akhir == 'juni' %}selected{% endif %}>Juni</option>
+                <option value="juli" {% if filter_aktif.bulan_akhir == 'juli' %}selected{% endif %}>Juli</option>
+                <option value="agustus" {% if filter_aktif.bulan_akhir == 'agustus' %}selected{% endif %}>Agustus</option>
+                <option value="september" {% if filter_aktif.bulan_akhir == 'september' %}selected{% endif %}>September</option>
+                <option value="oktober" {% if filter_aktif.bulan_akhir == 'oktober' %}selected{% endif %}>Oktober</option>
+                <option value="november" {% if filter_aktif.bulan_akhir == 'november' %}selected{% endif %}>November</option>
+                <option value="desember" {% if filter_aktif.bulan_akhir == 'desember' %}selected{% endif %}>Desember</option>
+              </select>
+              <select name="tahun_akhir" class="form-select" required>
+                <option value="">-- Tahun --</option>
+                <option value="2023" {% if filter_aktif.tahun_akhir == '2023' %}selected{% endif %}>2023</option>
+                <option value="2024" {% if filter_aktif.tahun_akhir == '2024' %}selected{% endif %}>2024</option>
+                <option value="2025" {% if filter_aktif.tahun_akhir == '2025' %}selected{% endif %}>2025</option>
+                <option value="2026" {% if filter_aktif.tahun_akhir == '2026' %}selected{% endif %}>2026</option>
+              </select>
+            </div>
+          </div>
+          <input type="hidden" name="rentang_waktu" value="12bulan">
+          <button type="submit" class="btn-filter">Tampilkan Laporan 12 Bulan</button>
+        </form>
+        {% if filter_aktif.rentang_waktu == '12bulan' and filter_aktif.bulan_mulai and filter_aktif.bulan_akhir %}
+        <div class="export-mini">
+          <a href="?rentang_waktu=12bulan&bulan_mulai={{ filter_aktif.bulan_mulai }}&bulan_akhir={{ filter_aktif.bulan_akhir }}&tahun_mulai={{ filter_aktif.tahun_mulai }}&tahun_akhir={{ filter_aktif.tahun_akhir }}&export=excel" class="btn-export-mini">
+            📄 Export Excel
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if has_filter %}
+  <!-- Error Message -->
+  {% if statistik.total_transaksi == 0 and 'error' in filter_aktif %}
+  <div class="error-message">
+    <div class="error-box">
+      <h3>⚠️ Rentang Bulan Tidak Valid</h3>
+      <p>{{ periode_filter }}</p>
+      <div class="error-details">
+        <strong>Ketentuan:</strong>
+        <ul>
+          <li>Laporan 6 bulan: maksimal 6 bulan berturut-turut</li>
+          <li>Laporan 12 bulan: maksimal 12 bulan berturut-turut</li>
+        </ul>
+        <p><em>Silakan pilih rentang bulan yang lebih pendek.</em></p>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <!-- Info Period -->
+  <div class="period-info">
+    <h4>📋 Periode: {{ periode_filter }}</h4>
+    <div class="statistik-ringkas">
+      <span class="stat-item">Total Transaksi: <strong>{{ statistik.total_transaksi }}</strong></span>
+      <span class="stat-item">Total Nominal: <strong>Rp {{ statistik.total_nominal|floatformat:0 }}</strong></span>
+      <span class="stat-item">Lunas: <strong>{{ statistik.lunas }}</strong></span>
+      <span class="stat-item">Belum Lunas: <strong>{{ statistik.belum_lunas }}</strong></span>
+    </div>
+    
+    <!-- Export Options -->
+    <div class="export-section">
+      <a href="?rentang_waktu={{ filter_aktif.rentang_waktu }}&bulan={{ filter_aktif.bulan }}&tahun={{ filter_aktif.tahun }}&bulan_mulai={{ filter_aktif.bulan_mulai }}&bulan_akhir={{ filter_aktif.bulan_akhir }}&tahun_mulai={{ filter_aktif.tahun_mulai }}&tahun_akhir={{ filter_aktif.tahun_akhir }}&export=excel" 
+         class="btn-export">
+        📄 Export ke Excel - {{ periode_filter }}
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Table Section -->
+  <div class="table-section">
+    {% if tampilan_ringkas %}
+    <!-- Tampilan Ringkas untuk 6 bulan / 12 bulan -->
+    <table class="laporan-table ringkas">
+      <thead>
+        <tr>
+          <th>Bulan</th>
+          <th>Pemasukan (Rp)</th>
+          <th>Pengeluaran (Rp)</th>
+          <th>Saldo (Rp)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in laporan_ringkas %}
+        <tr>
+          <td>{{ item.bulan }}</td>
+          <td class="nominal-cell positive">Rp {{ item.debit|floatformat:0 }}</td>
+          <td class="nominal-cell negative">Rp {{ item.kredit|floatformat:0 }}</td>
+          <td class="nominal-cell total {% if item.total >= 0 %}positive{% else %}negative{% endif %}">
+            Rp {{ item.total|floatformat:0 }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="no-data">Tidak ada data untuk periode ini</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <!-- Tampilan Detail untuk Per Bulan -->
+    <table class="laporan-table detail">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Invoice</th>
+          <th>Nama Siswa</th>
+          <th>Kelas</th>
+          <th>Jurusan</th>
+          <th>Bulan SPP</th>
+          <th>Nominal</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pembayaran in pembayaran_list %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="invoice-cell">{{ pembayaran.invoice_id|default_if_none:"" }}{% if not pembayaran.invoice_id %}PB-{{ pembayaran.id_pembayaran }}{% endif %}</td>
+          <td>{{ pembayaran.siswa.nama }}</td>
+          <td>{{ pembayaran.siswa.kelas }}</td>
+          <td>{{ pembayaran.siswa.jurusan }}</td>
+          <td>{{ pembayaran.get_bulan_spp_display }}</td>
+          <td class="nominal-cell">Rp {{ pembayaran.nominal|floatformat:0 }}</td>
+          <td>
+            <span class="status-badge {% if pembayaran.status == 'lunas' %}status-lunas{% else %}status-pending{% endif %}">
+              {{ pembayaran.get_status_display }}
+            </span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="no-data">Tidak ada data pembayaran untuk periode ini</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+  {% else %}
+  <!-- Default Message when no filter -->
+  <div class="no-filter-message">
+    <div class="message-box">
+      <h3>🔍 Silakan Pilih Periode Laporan</h3>
+      <p>Untuk menampilkan laporan pembayaran SPP, silakan pilih salah satu periode di atas:</p>
+      <ul>
+        <li><strong>Per Bulan:</strong> Laporan detail untuk bulan tertentu</li>
+        <li><strong>6 Bulan Terakhir:</strong> Laporan ringkasan 6 bulan</li>
+        <li><strong>12 Bulan Terakhir:</strong> Laporan ringkasan 12 bulan</li>
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+/* Additional styles for new layout */
+.filter-header {
+  text-align: center;
+  margin-bottom: 30px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.filter-header h3 {
+  margin: 0 0 10px 0;
+  font-size: 24px;
+}
+
+.filter-header p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.time-range-selection {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.filter-option {
+  background: white;
+  border: 2px solid #e3f2fd;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.filter-option:hover {
+  border-color: #2196F3;
+  box-shadow: 0 4px 12px rgba(33, 150, 243, 0.15);
+  transform: translateY(-2px);
+}
+
+.filter-option h4 {
+  margin: 0 0 15px 0;
+  color: #1976D2;
+  font-size: 18px;
+}
+
+.inline-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.filter-group-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.form-select-small {
+  padding: 8px 12px;
+  border: 2px solid #e3f2fd;
+  border-radius: 5px;
+  font-size: 14px;
+  min-width: 120px;
+}
+
+.range-separator {
+  font-weight: bold;
+  color: #1976D2;
+  margin: 0 5px;
+}
+
+.wide-btn {
+  display: inline-block;
+  padding: 12px 30px;
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: white;
+  text-decoration: none;
+  border-radius: 25px;
+  transition: all 0.3s ease;
+  font-weight: bold;
+}
+
+.wide-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.wide-btn.active {
+  background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+}
+
+.no-filter-message {
+  text-align: center;
+  margin: 50px 0;
+}
+
+.message-box {
+  background: #f8f9fa;
+  border: 2px dashed #dee2e6;
+  border-radius: 10px;
+  padding: 40px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.message-box h3 {
+  color: #6c757d;
+  margin-bottom: 20px;
+}
+
+.message-box ul {
+  text-align: left;
+  display: inline-block;
+  margin: 20px 0;
+}
+
+.message-box li {
+  margin: 10px 0;
+  color: #495057;
+}
+
+.error-message {
+  margin: 30px 0;
+  text-align: center;
+}
+
+.error-box {
+  background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+  border: 2px solid #dc3545;
+  border-radius: 10px;
+  padding: 30px;
+  max-width: 600px;
+  margin: 0 auto;
+  color: #721c24;
+}
+
+.error-box h3 {
+  margin-bottom: 15px;
+  color: #dc3545;
+}
+
+.error-box p {
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+.error-details {
+  background: rgba(255, 255, 255, 0.7);
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.error-details ul {
+  text-align: left;
+  display: inline-block;
+  margin: 10px 0;
+}
+
+.error-details li {
+  margin: 5px 0;
+  list-style-type: disc;
+}
+
+.export-section {
+  margin-top: 15px;
+}
+
+.btn-export {
+  background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+  color: white;
+  padding: 10px 20px;
+  text-decoration: none;
+  border-radius: 5px;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+
+.btn-export:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(23, 162, 184, 0.3);
+}
+
+.export-mini {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.btn-export-mini {
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+  padding: 8px 16px;
+  text-decoration: none;
+  border-radius: 20px;
+  display: inline-block;
+  transition: all 0.3s ease;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.btn-export-mini:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(40, 167, 69, 0.3);
+  text-decoration: none;
+  color: white;
+}
+
+.nominal-cell.positive {
+  color: #28a745;
+  font-weight: bold;
+}
+
+.nominal-cell.negative {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+.nominal-cell.total {
+  font-weight: bold;
+  font-size: 1.1em;
+}
+</style>
+
+<!-- JavaScript untuk fitur pencarian siswa dan dropdown -->
+<script>
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+  // Search functionality untuk laporan siswa
+  let searchTimeout;
+  const searchInput = document.getElementById('searchSiswa');
+  const searchResults = document.getElementById('searchResults');
+  const siswaSelect = document.getElementById('siswa_select');
+  
+  console.log('Elements found:', { searchInput, searchResults, siswaSelect }); // Debug
+
+  if (searchInput && searchResults) {
+    console.log('Initializing search functionality'); // Debug
+    
+    // Clear dropdown when typing in search
+    searchInput.addEventListener('input', function() {
+      if (siswaSelect) {
+        siswaSelect.value = ''; // Clear dropdown selection
+      }
+      
+      clearTimeout(searchTimeout);
+      const query = this.value.trim();
+      
+      console.log('Search query:', query); // Debug
+      
+      if (query.length < 2) {
+        searchResults.style.display = 'none';
+        searchResults.innerHTML = '';
+        return;
+      }
+      
+      // Show loading indicator
+      searchResults.innerHTML = '<div class="search-result-item loading">🔄 Mencari siswa...</div>';
+      searchResults.style.display = 'block';
+      
+      searchTimeout = setTimeout(() => {
+        console.log('Fetching search results for:', query); // Debug
+        
+        fetch(`/ajax/search-siswa/?q=${encodeURIComponent(query)}`)
+          .then(response => {
+            console.log('Response received:', response.status); // Debug
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+          })
+          .then(data => {
+            console.log('Data received:', data); // Debug
+            
+            if (data.status === 'success') {
+              if (data.siswa_list.length > 0) {
+                displaySearchResults(data.siswa_list);
+              } else {
+                const message = data.message || 'Tidak ada siswa ditemukan';
+                searchResults.innerHTML = `<div class="search-result-item no-result">❌ ${message}</div>`;
+                searchResults.style.display = 'block';
+              }
+            } else {
+              searchResults.innerHTML = `<div class="search-result-item error">⚠️ ${data.message || 'Terjadi kesalahan'}</div>`;
+              searchResults.style.display = 'block';
+            }
+          })
+          .catch(error => {
+            console.error('Search error:', error);
+            searchResults.innerHTML = '<div class="search-result-item error">⚠️ Error saat mencari siswa. Silakan coba lagi.</div>';
+            searchResults.style.display = 'block';
+          });
+      }, 300);
+    });
+
+    function displaySearchResults(siswaList) {
+      console.log('Displaying results:', siswaList); // Debug
+      searchResults.innerHTML = '';
+      
+      siswaList.forEach(siswa => {
+        const item = document.createElement('div');
+        item.className = 'search-result-item clickable';
+        item.innerHTML = `
+          <div class="siswa-info">
+            <div class="siswa-name"><strong>${siswa.nis} - ${siswa.nama}</strong></div>
+            <div class="siswa-detail">${siswa.kelas} - ${siswa.jurusan}</div>
+          </div>
+        `;
+        
+        // Add hover effect
+        item.addEventListener('mouseenter', () => {
+          item.style.backgroundColor = '#e3f2fd';
+        });
+        item.addEventListener('mouseleave', () => {
+          item.style.backgroundColor = '';
+        });
+        
+        item.addEventListener('click', () => {
+          searchInput.value = `${siswa.nis} - ${siswa.nama}`;
+          searchResults.style.display = 'none';
+          
+          // Redirect to student report
+          console.log('Redirecting to siswa_id:', siswa.id_siswa); // Debug
+          window.location.href = `?tipe=siswa&siswa_id=${siswa.id_siswa}`;
+        });
+        
+        searchResults.appendChild(item);
+      });
+      
+      searchResults.style.display = 'block';
+    }
+
+    // Hide search results when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.style.display = 'none';
+      }
+    });
+    
+    // Show search hint on focus
+    searchInput.addEventListener('focus', function() {
+      if (this.value.trim().length === 0) {
+        searchResults.innerHTML = '<div class="search-result-item hint">💡 Ketik nama atau NIS siswa (minimal 2 karakter)</div>';
+        searchResults.style.display = 'block';
+      }
+    });
+  } else {
+    console.log('Search elements not found on this tab'); // Debug
+  }
+
+  // Clear search when dropdown is selected
+  if (siswaSelect && searchInput) {
+    siswaSelect.addEventListener('change', function() {
+      if (this.value) {
+        searchInput.value = ''; // Clear search input
+        searchResults.style.display = 'none';
+      }
+    });
+  }
+});
+</script>
+
+<!-- Penutup untuk konten laporan SPP -->
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

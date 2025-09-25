@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Akses Tidak Diizinkan - SPP SMK</title>
+    <link rel="stylesheet" href="{% static 'css/error.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/error-page.css' %}" />
+  </head>
+  <body class="error-page">
+    <div class="error-container back-animation">
+      <div class="error-icon">🚫</div>
+
+      <h1 class="error-title">Akses Tidak Diizinkan</h1>
+
+      <p class="error-message">
+        Maaf, Anda tidak memiliki izin untuk mengakses halaman ini.
+      </p>
+
+      <div class="error-details">
+        <p><strong>Kemungkinan penyebab:</strong></p>
+        <ul class="error-details ul">
+          <li>Role pengguna tidak sesuai dengan halaman yang diakses</li>
+          <li>Sesi login telah berakhir</li>
+          <li>Tidak memiliki hak akses yang diperlukan</li>
+        </ul>
+      </div>
+
+      <div>
+        <a href="{% url 'login' %}" class="btn btn-primary">🔑 Login Ulang</a>
+        <a href="javascript:history.back()" class="btn">🔙 Kembali</a>
+      </div>
+
+      <div class="footer-info">
+        <p>Sistem Informasi Pembayaran SPP</p>
+        <p>SMK Ma'arif NU 1 Kemranjen</p>
+      </div>
+    </div>
+
+    </div>
+
+    <script src="{% static 'js/alerts.js' %}"></script>
+    <script>
+      // Auto redirect to login after 10 seconds
+      setTimeout(function () {
+        redirectToLogin();
+      }, 10000);
+    </script>
+  </body>
+</html>
+  </body>
+</html>

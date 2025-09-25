@@ -1,0 +1,115 @@
+/* Dashboard Common Styles */
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+.card-header {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.card-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+/* Dashboard Content Grid */
+.dashboard-content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.dashboard-info-card {
+    text-align: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.dashboard-status-online {
+    color: #28a745;
+}
+
+/* Chart Legend */
+.chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.chart-legend-main {
+    flex: 1;
+}
+
+.chart-legend-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chart-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend-color-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+}
+
+.legend-color-paid {
+    background: #27ae60;
+}
+
+.legend-color-unpaid {
+    background: #a4de6c;
+}
+
+/* Statistics Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.stat-card-item {
+    text-align: center;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.stat-card-paid {
+    background: #e8f5e8;
+}
+
+.stat-card-received {
+    background: #e3f2fd;
+}
+
+.stat-card-pending {
+    background: #fff3e0;
+}
+
+/* Sidebar Green Theme for Bendahara */
+.sidebar {
+    background: linear-gradient(180deg, #2d7738, #1e4f23) !important;
+}
+
+.nav-item.active {
+    border-left-color: #27ae60 !important;
+    background: rgba(39, 174, 96, 0.15) !important;
+}
+
+.nav-item:hover {
+    border-left-color: #27ae60 !important;
+    background: rgba(39, 174, 96, 0.08) !important;
+}

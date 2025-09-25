@@ -1,0 +1,141 @@
+{% load static %} {% load humanize %}
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bukti Pembayaran SPP - {{ pembayaran.siswa.nama }}</title>
+    <link rel="stylesheet" href="{% static 'css/bukti-pembayaran.css' %}" />
+  </head>
+  <body class="bukti-page">
+    <div class="header">
+      <img src="{% static 'img/logo/logo.png' %}" class="logo" alt="Logo SMK" />
+      <div class="school-info">
+        <h2>SMK Ma'arif NU 1 Kemranjen</h2>
+        <p>Jl. Raya Sibrama Km 0,6, Kemranjen, Banyumas 53194</p>
+      </div>
+    </div>
+
+    <h3>BUKTI PEMBAYARAN SPP</h3>
+
+    <table>
+      <tr>
+        <td><strong>Invoice:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.invoice_id|default:pembayaran.id_pembayaran }}</td>
+      </tr>
+      <tr>
+        <td><strong>Tanggal:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.tanggal|date:"d F Y" }}</td>
+      </tr>
+      <tr>
+        <td><strong>Metode:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.metode|title }}</td>
+      </tr>
+      <tr>
+        <td><strong>Status:</strong></td>
+        <td>:</td>
+        <td><b>{{ pembayaran.status|title }}</b></td>
+      </tr>
+      <tr>
+        <td colspan="3"><hr /></td>
+      </tr>
+      <tr>
+        <td><strong>NIS:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.siswa.nis }}</td>
+      </tr>
+      <tr>
+        <td><strong>Nama Siswa:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.siswa.nama }}</td>
+      </tr>
+      <tr>
+        <td><strong>Kelas:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.siswa.kelas }}</td>
+      </tr>
+      <tr>
+        <td><strong>Jurusan:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.siswa.jurusan }}</td>
+      </tr>
+      <tr>
+        <td colspan="3"><hr /></td>
+      </tr>
+      <tr>
+        <td><strong>Bulan SPP:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.bulan_spp|title }}</td>
+      </tr>
+      <tr>
+        <td><strong>Nominal:</strong></td>
+        <td>:</td>
+        <td>Rp {{ pembayaran.nominal|intcomma }}</td>
+      </tr>
+      {% if pembayaran.metode == 'transfer' and pembayaran.bukti_transfer %}
+      <tr>
+        <td><strong>Bukti Transfer:</strong></td>
+        <td>:</td>
+        <td><a href="{{ pembayaran.bukti_transfer.url }}" target="_blank">📎 Lihat Bukti</a></td>
+      </tr>
+      {% endif %}
+      <tr>
+        <td><strong>Keterangan:</strong></td>
+        <td>:</td>
+        <td>{{ pembayaran.keterangan|default:"-" }}</td>
+      </tr>
+    </table>
+
+    <div class="signature">
+      <div>
+        <p>Petugas,</p>
+        <br /><br />
+        <p><strong>Esti Purwaningsih, SE</strong><br />Bendahara</p>
+      </div>
+      <div>
+        <img
+          src="{% static 'img/cap/cap.png' %}"
+          class="stamp"
+          alt="Cap Sekolah"
+        />
+      </div>
+    </div>
+
+    <div class="note">
+      * Bukti ini sah apabila telah ditandatangani dan distempel oleh petugas
+      sekolah.
+    </div>
+    
+    <!-- Tombol Download PDF -->
+    <div class="download-section">
+      <a href="{% url 'bukti_pembayaran_pdf' pembayaran.id_pembayaran %}" 
+         class="btn-download" target="_blank">📄 Download PDF</a>
+    </div>
+    
+    <style>
+      .btn-download {
+        background: #dc3545;
+        color: white;
+        text-decoration: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        display: inline-block;
+        transition: all 0.3s ease;
+      }
+      
+      .btn-download:hover {
+        background: #c82333;
+        color: white;
+        text-decoration: none;
+        transform: translateY(-2px);
+      }
+      
+      @media print {
+        .btn-download { display: none; }
+      }
+    </style>
+  </body>
+</html>

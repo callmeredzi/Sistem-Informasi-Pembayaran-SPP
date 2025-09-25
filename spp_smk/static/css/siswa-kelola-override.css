@@ -1,0 +1,16 @@
+/* Siswa Kelola - Kesiswaan Theme Override */
+
+/* Override warna untuk kesiswaan (hijau) - untuk kelola siswa */
+.sidebar {
+    background: linear-gradient(180deg, #2d7738, #1e4f23) !important;
+}
+
+.nav-item.active {
+    border-left-color: #27ae60 !important;
+    background: rgba(39, 174, 96, 0.15) !important;
+}
+
+.nav-item:hover {
+    border-left-color: #27ae60 !important;
+    background: rgba(39, 174, 96, 0.08) !important;
+}

@@ -1,0 +1,129 @@
+/* Bukti Pembayaran Page Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body.bukti-page {
+  font-family: Arial, sans-serif;
+  background-color: white;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 20px;
+}
+
+/* Download section */
+.download-section {
+  text-align: center;
+  margin-top: 20px;
+  padding: 20px;
+  border-top: 1px solid #ddd;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  border-bottom: 3px double #000;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.logo {
+  width: 80px;
+  height: 80px;
+  margin-right: 20px;
+  object-fit: contain;
+}
+
+.school-info {
+  flex: 1;
+  text-align: center;
+}
+
+.school-info h2 {
+  font-size: 20px;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 5px;
+}
+
+.school-info p {
+  font-size: 12px;
+  color: #666;
+}
+
+h3 {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 18px;
+  font-weight: bold;
+  text-decoration: underline;
+  color: #000;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+table td {
+  padding: 8px;
+  vertical-align: top;
+  border-bottom: 1px solid #eee;
+}
+
+table td:first-child {
+  width: 150px;
+  font-weight: bold;
+}
+
+table td:nth-child(2) {
+  width: 20px;
+  text-align: center;
+}
+
+hr {
+  border: none;
+  border-top: 2px solid #333;
+  margin: 10px 0;
+}
+
+.signature {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+.signature > div {
+  text-align: center;
+}
+
+.signature p {
+  margin-bottom: 5px;
+}
+
+.stamp {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.note {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  font-style: italic;
+  border-top: 1px solid #ddd;
+  padding-top: 10px;
+}
+
+@media print {
+  body.bukti-page {
+    padding: 0;
+  }
+}

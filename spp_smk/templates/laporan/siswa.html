@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Laporan Pembayaran SPP per Siswa - SMK Ma'arif NU 1 Kemranjen{% endblock %}
+{% block page_title %}Laporan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/laporan.css' %}?v=1.0" />
+{% endblock %}
+
+{% block content %}
+<div class="laporan-container">
+  <div class="laporan-header">
+    <h2>📊 Laporan Pembayaran SPP per Siswa</h2>
+    <p>Lihat riwayat pembayaran SPP untuk siswa tertentu</p>
+    <a href="{% url 'laporan_pembayaran' %}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Kembali ke Menu Utama
+    </a>
+  </div>
+
+  <!-- KONTEN LAPORAN SISWA -->
+  <div class="laporan-siswa-content">
+    <div class="filter-header">
+      <h3>Laporan Pembayaran SPP per Siswa</h3>
+      <p>Pilih siswa untuk melihat riwayat pembayaran SPP individual</p>
+    </div>
+
+    <!-- Form Pilihan Siswa -->
+    <div class="filter-section">
+      <div class="filter-card">
+        <h4>🔍 Pilih Siswa</h4>
+        
+        <!-- Search Header dengan gaya histori pembayaran -->
+        <div class="search-header-siswa">
+          <h4>🔍 Pilih Siswa untuk Laporan</h4>
+          
+          <!-- Search Form sama seperti histori pembayaran -->
+          <div class="search-section-siswa">
+            <form method="get" class="search-form">
+              <input type="hidden" name="tipe" value="siswa">
+              <div class="search-input-group-siswa">
+                <input type="text" name="search" id="searchSiswa" 
+                       placeholder="🔍 Cari berdasarkan nama siswa atau NIS..." 
+                       value="{{ request.GET.search }}" class="search-input-siswa">
+                <button type="submit" class="btn-search-siswa">🔍 Cari</button>
+                {% if request.GET.search %}
+                <a href="?tipe=siswa" class="btn-clear-siswa">✖️ Reset</a>
+                {% endif %}
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Hasil Pencarian Siswa (jika ada pencarian) -->
+        {% if request.GET.search %}
+        <div class="search-results-section">
+          <h5>📋 Hasil Pencarian "{{ request.GET.search }}":</h5>
+          {% if semua_siswa %}
+          <div class="siswa-results">
+            {% for siswa in semua_siswa %}
+            <div class="siswa-result-item">
+              <div class="siswa-info">
+                <strong>{{ siswa.nis }} - {{ siswa.nama }}</strong>
+                <span class="siswa-detail">{{ siswa.kelas }} - {{ siswa.get_jurusan_display }}</span>
+              </div>
+              <a href="?tipe=siswa&siswa_id={{ siswa.id_siswa }}" class="btn-select">Pilih Siswa</a>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="no-results">
+            <p>❌ Tidak ditemukan siswa dengan kata kunci "{{ request.GET.search }}"</p>
+            <p>Silakan coba dengan nama atau NIS yang lain.</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Pemisah ATAU -->
+        <div class="search-separator">
+          <span>-- ATAU --</span>
+        </div>
+        {% endif %}
+
+        <!-- Dropdown Alternative -->
+        <div class="dropdown-section">
+          <h4>📋 Pilih dari Daftar Lengkap</h4>
+          <form method="GET" id="siswaDropdownForm">
+            <input type="hidden" name="tipe" value="siswa">
+            <div class="dropdown-wrapper">
+              <select name="siswa_id" id="siswa_select" class="form-control dropdown-siswa" onchange="this.form.submit()">
+                <option value="">-- Pilih Siswa dari Daftar --</option>
+                {% for siswa in semua_siswa %}
+                <option value="{{ siswa.id_siswa }}" 
+                        {% if filter_aktif.siswa_id == siswa.id_siswa|stringformat:"s" %}selected{% endif %}>
+                  {{ siswa.nis }} - {{ siswa.nama }} ({{ siswa.kelas }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% if has_siswa %}
+    <!-- Informasi Siswa -->
+    <div class="siswa-info">
+      <h3>📋 Informasi Siswa</h3>
+      <div class="siswa-details-horizontal">
+        <div class="siswa-detail-item">
+          <strong>NIS:</strong>
+          <span>{{ siswa_terpilih.nis }}</span>
+        </div>
+        <div class="siswa-detail-item">
+          <strong>Nama:</strong>
+          <span>{{ siswa_terpilih.nama }}</span>
+        </div>
+        <div class="siswa-detail-item">
+          <strong>Kelas:</strong>
+          <span>{{ siswa_terpilih.kelas }}</span>
+        </div>
+        <div class="siswa-detail-item">
+          <strong>Jurusan:</strong>
+          <span>{{ siswa_terpilih.get_jurusan_display }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistik Siswa -->
+    <div class="stats-container">
+      <div class="stat-card total-transaksi">
+        <h4>Total Transaksi</h4>
+        <div class="stat-value">{{ statistik.total_transaksi }}</div>
+      </div>
+      <div class="stat-card total-nominal">
+        <h4>Total Nominal</h4>
+        <div class="stat-value">Rp {{ statistik.total_nominal|floatformat:0 }}</div>
+      </div>
+      <div class="stat-card lunas">
+        <h4>Lunas</h4>
+        <div class="stat-value">{{ statistik.lunas }}</div>
+      </div>
+      <div class="stat-card belum-lunas">
+        <h4>Belum Lunas</h4>
+        <div class="stat-value">{{ statistik.belum_lunas }}</div>
+      </div>
+    </div>
+
+    <!-- Action Buttons untuk Siswa -->
+    <div class="action-buttons" style="margin-bottom: 20px;">
+      <a href="{% url 'export_laporan_pembayaran_siswa_excel' %}?{% for key, value in filter_aktif.items %}{% if value %}{{ key }}={{ value }}&{% endif %}{% endfor %}" class="btn btn-success">
+        <i class="fas fa-file-excel"></i> Export Excel
+      </a>
+      <a href="{% url 'export_laporan_pembayaran_siswa_pdf' %}?{% for key, value in filter_aktif.items %}{% if value %}{{ key }}={{ value }}&{% endif %}{% endfor %}" class="btn btn-danger" style="margin-left: 10px;" target="_blank">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </a>
+    </div>
+
+    <!-- Tabel Data Siswa -->
+    {% if pembayaran_list %}
+    <div class="data-section">
+      <div class="section-header">
+        <h3>🗂️ Riwayat Pembayaran (Seluruh Transaksi)</h3>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Invoice</th>
+              <th>Bulan SPP</th>
+              <th>Tanggal</th>
+              <th>Nominal</th>
+              <th>Metode</th>
+              <th>Status</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pembayaran in pembayaran_list %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td>
+                {% if pembayaran.invoice_id %}
+                  {{ pembayaran.invoice_id }}
+                {% else %}
+                  PB-{{ pembayaran.id_pembayaran }}
+                {% endif %}
+              </td>
+              <td>{{ pembayaran.get_bulan_spp_display }}</td>
+              <td>{{ pembayaran.tanggal|date:"d/m/Y" }}</td>
+              <td>Rp {{ pembayaran.nominal|floatformat:0 }}</td>
+              <td>{{ pembayaran.get_metode_display }}</td>
+              <td>
+                <span class="status-badge status-{{ pembayaran.status|lower|cut:' ' }}">
+                  {{ pembayaran.get_status_display }}
+                </span>
+              </td>
+              <td>{{ pembayaran.keterangan|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-file-invoice"></i>
+      <h3>Tidak Ada Data Pembayaran</h3>
+      <p>
+        Siswa ini belum memiliki riwayat pembayaran.
+      </p>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State untuk Laporan Siswa -->
+    <div class="empty-state">
+      <i class="fas fa-search"></i>
+      <h3>Pilih Siswa untuk Melihat Laporan</h3>
+      <p>Gunakan kolom pencarian di atas untuk mencari dan memilih siswa berdasarkan nama atau NIS.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.querySelector('.search-input-siswa');
+  
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const query = this.value.trim();
+      
+      if (query.length >= 2) {
+        console.log('Searching for:', query);
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

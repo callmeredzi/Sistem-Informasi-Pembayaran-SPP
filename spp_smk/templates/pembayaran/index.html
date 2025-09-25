@@ -1,0 +1,144 @@
+{% extends 'base.html' %} 
+
+{% load static %} 
+{% block title %}
+Riwayat Pembayaran - Sistem Pembayaran SPP
+{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pembayaran-index.css' %}" />
+{% endblock %} {% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Riwayat Pembayaran SPP</h2>
+      <p class="card-subtitle">SMK Ma'arif NU 1 Kemranjen</p>
+    </div>
+    <a href="#" class="btn btn-primary">➕ Input Pembayaran</a>
+  </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+  <form method="get" class="filter-form">
+    <div class="filter-group">
+      <select name="bulan" class="form-control">
+        <option value="">Semua Bulan</option>
+        <option value="01">Januari</option>
+        <option value="02">Februari</option>
+        <option value="03">Maret</option>
+        <option value="04">April</option>
+        <option value="05">Mei</option>
+        <option value="06">Juni</option>
+        <option value="07">Juli</option>
+        <option value="08">Agustus</option>
+        <option value="09">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <select name="tahun" class="form-control">
+        <option value="">Semua Tahun</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <select name="status" class="form-control">
+        <option value="">Semua Status</option>
+        <option value="lunas">Lunas</option>
+        <option value="belum_lunas">Belum Lunas</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-info">🔍 Filter</button>
+    <a href="{% url 'daftar_pembayaran' %}" class="btn btn-secondary"
+      >🔄 Reset</a
+    >
+  </form>
+</div>
+
+<div class="table-container">
+  {% if pembayaran_list %}
+  <table>
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>NIS</th>
+        <th>Nama Siswa</th>
+        <th>Kelas</th>
+        <th>Bulan</th>
+        <th>Tahun</th>
+        <th>Nominal</th>
+        <th>Status</th>
+        <th>Tanggal Bayar</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pembayaran in pembayaran_list %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ pembayaran.siswa.nis }}</td>
+        <td>{{ pembayaran.siswa.nama }}</td>
+        <td>{{ pembayaran.siswa.kelas }}</td>
+        <td>{{ pembayaran.get_bulan_display }}</td>
+        <td>{{ pembayaran.tahun }}</td>
+        <td>Rp {{ pembayaran.nominal|floatformat:0 }}</td>
+        <td>
+          <span
+            class="status {% if pembayaran.status == 'lunas' %}status-lunas{% else %}status-belum{% endif %}"
+          >
+            {% if pembayaran.status == 'lunas' %}✅ Lunas{% else %}⏳ Belum
+            Lunas{% endif %}
+          </span>
+        </td>
+        <td>
+          {% if pembayaran.tanggal_bayar %} {{
+          pembayaran.tanggal_bayar|date:"d/m/Y" }} {% else %} - {% endif %}
+        </td>
+        <td>
+          <div class="table-actions">
+            <a href="#" class="btn btn-info btn-sm">�️ Detail</a>
+            {% if pembayaran.status == 'belum_lunas' %}
+            <a href="#" class="btn btn-success btn-sm">💰 Bayar</a>
+            {% endif %}
+            <a href="#" class="btn btn-warning btn-sm">✏️ Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Summary -->
+  <div class="summary-section">
+    <div class="summary-card">
+      <h4>📊 Ringkasan Pembayaran</h4>
+      <div class="summary-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total Transaksi:</span>
+          <span class="stat-value">{{ pembayaran_list.count }}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Lunas:</span>
+          <span class="stat-value status-lunas">
+            {{ pembayaran_list|length }}
+          </span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Belum Lunas:</span>
+          <span class="stat-value status-belum">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <h3>Belum ada data pembayaran</h3>
+    <p>Klik tombol "Input Pembayaran" untuk menambah data pembayaran baru.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

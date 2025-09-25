@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Laporan Pembayaran SPP - SMK Ma'arif NU 1 Kemranjen{% endblock %}
+{% block page_title %}Laporan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/laporan.css' %}?v={{ css_version }}">
+<style>
+.menu-laporan {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.menu-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.menu-header h2 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.menu-header p {
+    color: #6c757d;
+    font-size: 16px;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.menu-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    padding: 30px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+
+.menu-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.menu-card.siswa .menu-icon {
+    color: #007bff;
+}
+
+.menu-card.spp .menu-icon {
+    color: #28a745;
+}
+
+.menu-card h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+.menu-card p {
+    color: #6c757d;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.btn-menu {
+    display: inline-block;
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-menu:hover {
+    background: linear-gradient(45deg, #0056b3, #004085);
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.menu-card.spp .btn-menu {
+    background: linear-gradient(45deg, #28a745, #1e7e34);
+}
+
+.menu-card.spp .btn-menu:hover {
+    background: linear-gradient(45deg, #1e7e34, #155724);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="menu-laporan">
+    <div class="menu-header">
+        <h2>📊 Laporan Pembayaran SPP</h2>
+        <p>Pilih jenis laporan yang ingin Anda lihat</p>
+    </div>
+
+    <div class="menu-grid">
+        <!-- Menu Laporan Per Siswa -->
+        <div class="menu-card siswa">
+            <span class="menu-icon">👤</span>
+            <h3>Laporan Per Siswa</h3>
+            <p>Lihat riwayat pembayaran SPP untuk siswa tertentu berdasarkan nama atau NIS. Menampilkan seluruh transaksi siswa tersebut.</p>
+            <a href="{% url 'laporan_pembayaran' %}?tipe=siswa" class="btn-menu">
+                <i class="fas fa-user"></i> Pilih Siswa
+            </a>
+        </div>
+
+        <!-- Menu Laporan SPP Umum -->
+        <div class="menu-card spp">
+            <span class="menu-icon">📈</span>
+            <h3>Laporan SPP Umum</h3>
+            <p>Lihat laporan pembayaran SPP berdasarkan periode tertentu (per bulan, 6 bulan, atau 12 bulan). Ringkasan keseluruhan transaksi.</p>
+            <a href="{% url 'laporan_pembayaran' %}?tipe=spp" class="btn-menu">
+                <i class="fas fa-chart-line"></i> Pilih Periode
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+# Core packages - dependencies lainnya akan terinstall otomatis
+Django==4.2.23
+mysqlclient==2.2.7
+pillow==11.3.0
+openpyxl==3.1.5
+weasyprint==66.0
+
+# Optional: Development dependencies (uncomment jika diperlukan)
+# django-debug-toolbar==4.4.6
+# python-decouple==3.8
+
+# Optional: Production dependencies (uncomment untuk production)
+# gunicorn==21.2.0
+# whitenoise==6.6.0
+# django-cors-headers==4.3.1
+
+# Optional: Testing dependencies (uncomment jika ada testing)
+# pytest==7.4.3
+# pytest-django==4.7.0
+# coverage==7.3.2

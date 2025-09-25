@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pembayaran SPP - Sistem Pembayaran SPP{% endblock %}
+{% block page_title %}Pembayaran SPP{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pembayaran-form-dual.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pembayaran-container">
+    <!-- Form Pembayaran - Kiri -->
+    <div class="form-section">
+        <h3>Form Pencatatan Pembayaran SPP</h3>
+        
+        <form method="post" action="{% url 'daftar_pembayaran' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="siswa">Pilih Siswa</label>
+                <select name="siswa" id="siswa" class="form-control" required>
+                    <option value="">-- Pilih Siswa --</option>
+                    {% for siswa in siswa_list %}
+                    <option value="{{ siswa.id_siswa }}">{{ siswa.nis }} - {{ siswa.nama }} ({{ siswa.kelas }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="bulan">Bulan Pembayaran</label>
+                <select name="bulan" id="bulan" class="form-control" required>
+                    <option value="">-- Pilih Bulan --</option>
+                    <option value="01">Januari</option>
+                    <option value="02">Februari</option>
+                    <option value="03">Maret</option>
+                    <option value="04">April</option>
+                    <option value="05">Mei</option>
+                    <option value="06">Juni</option>
+                    <option value="07">Juli</option>
+                    <option value="08">Agustus</option>
+                    <option value="09">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Desember</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="tahun">Tahun</label>
+                <select name="tahun" id="tahun" class="form-control" required>
+                    <option value="">-- Pilih Tahun --</option>
+                    <option value="2024">2024</option>
+                    <option value="2025">2025</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="jumlah">Jumlah Pembayaran</label>
+                <input type="text" name="jumlah" id="jumlah" class="form-control" 
+                       placeholder="Masukkan jumlah pembayaran" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="metode_pembayaran">Metode Pembayaran</label>
+                <select name="metode_pembayaran" id="metode_pembayaran" class="form-control" required>
+                    <option value="">-- Pilih Metode --</option>
+                    <option value="tunai">Tunai</option>
+                    <option value="transfer">Transfer Bank</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="bukti_transfer_group">
+                <label for="bukti_transfer">Upload Bukti Transfer</label>
+                <input type="file" name="bukti_transfer" id="bukti_transfer" class="form-control" 
+                       accept="image/*,.pdf" placeholder="Pilih file bukti transfer">
+                <small class="text-muted">Format: JPG, PNG, PDF (Max: 5MB)</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="tanggal_bayar">Tanggal Pembayaran</label>
+                <input type="date" name="tanggal_bayar" id="tanggal_bayar" class="form-control" 
+                       value="{{ today }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="keterangan">Keterangan (Opsional)</label>
+                <textarea name="keterangan" id="keterangan" class="form-control" rows="3" 
+                          placeholder="Keterangan tambahan..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="status">Status Pembayaran</label>
+                <select name="status" id="status" class="form-control" required>
+                    <option value="lunas">Lunas</option>
+                    <option value="belum_lunas">Belum Lunas</option>
+                </select>
+                <small class="text-muted">Pilih "Belum Lunas" untuk pencatatan pembayaran yang belum dibayar</small>
+            </div>
+            
+            <button type="submit" class="btn-submit">Simpan Pembayaran</button>
+        </form>
+    </div>
+    
+    <!-- History Transaksi - Kanan -->
+    <div class="history-section">
+        <h3>
+            Ringkasan History Transaksi
+            <a href="{% url 'histori_pembayaran' %}" class="btn-view-all">Lihat Semua History</a>
+        </h3>
+        
+        {% if recent_payments %}
+            {% for payment in recent_payments %}
+            <div class="history-item">
+                <h5>{{ payment.siswa.nama }}
+                    {% if payment.id_pembayaran %}
+                    <a href="{% url 'bukti_pembayaran_pdf' payment.id_pembayaran %}" 
+                       target="_blank" class="btn-print">PDF</a>
+                    {% endif %}
+                </h5>
+                <p><strong>NIS:</strong> {{ payment.siswa.nis }}</p>
+                <p><strong>Bulan:</strong> {{ payment.bulan_spp|title }}</p>
+                <p><strong>Jumlah:</strong> Rp {{ payment.nominal|floatformat:0 }}</p>
+                <p><strong>Metode:</strong> 
+                    {% if payment.metode == 'tunai' %}Tunai
+                    {% else %}Transfer{% endif %}
+                </p>
+                <p><strong>Tanggal:</strong> {{ payment.tanggal|date:"d M Y" }}</p>
+                {% if payment.metode == 'transfer' and payment.bukti_transfer %}
+                <p><strong>Bukti:</strong> 
+                    <button type="button"
+                            class="btn-bukti" 
+                            data-image-url="{{ payment.bukti_transfer.url }}"
+                            data-nama-siswa="{{ payment.siswa.nama }}"
+                            data-periode="{{ payment.bulan_spp }}"
+                            title="Lihat Bukti Transfer">
+                        Lihat Bukti
+                    </button>
+                </p>
+                {% endif %}
+                {% if payment.status == 'lunas' %}
+                <span class="status-lunas">Lunas</span>
+                {% else %}
+                <span class="status-pending">Belum Lunas</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-history">
+                <i>📄</i>
+                <h4>Belum Ada Transaksi</h4>
+                <p>Transaksi yang baru dicatat akan muncul di sini</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Bukti Transfer -->
+<div id="buktiModal" class="modal" style="display: none;">
+    <div class="modal-content bukti-modal">
+        <div class="modal-header">
+            <h3 id="buktiTitle">Bukti Transfer</h3>
+            <span class="close" onclick="closeBuktiModal()">&times;</span>
+        </div>
+        
+        <div class="modal-body bukti-body">
+            <div class="bukti-frame">
+                <img id="buktiImage" src="" alt="Bukti Transfer" class="bukti-img">
+            </div>
+            <div class="bukti-info">
+                <p id="buktiDetails"></p>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeBuktiModal()">← Kembali</button>
+            <a id="downloadBukti" href="" download class="btn-download">Download</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pembayaran-form.js' %}"></script>
+{% endblock %}
